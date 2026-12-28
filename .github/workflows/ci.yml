@@ -1,0 +1,22 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: shop, POSTGRES_PASSWORD: shop, POSTGRES_DB: shop }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U shop" --health-interval 3s --health-retries 10
+    defaults:
+      run: { working-directory: server }
+    env:
+      DATABASE_URL: postgres://shop:shop@localhost:5432/shop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+      - run: docker build .
