@@ -23,7 +23,7 @@ app.get('/health', async (req, res) => {
 
 app.get('/api/products', async (req, res) => {
   const { rows } = await pool.query(
-    'SELECT id, name, price_cents AS "priceCents", stock FROM products ORDER BY id',
+    'SELECT id, name, price_cents AS "priceCents", stock, image FROM products ORDER BY id',
   );
   res.json(rows);
 });
