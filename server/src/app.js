@@ -1,6 +1,8 @@
 import express from 'express';
 import { pool } from './db.js';
 import { HttpError } from './errors.js';
+import { createOrder, findOrder } from './orders.js';
+import { parseItems, requireUuid } from './validate.js';
 
 export const app = express();
 app.use(express.json({ limit: '10kb' }));
@@ -26,6 +28,17 @@ app.get('/api/products', async (req, res) => {
   res.json(rows);
 });
 
+app.post('/api/orders', async (req, res) => {
+  const key = requireUuid(req.get('Idempotency-Key'), 'Idempotency-Key');
+  const { order, created } = await createOrder(parseItems(req.body?.items), key);
+  res.status(created ? 201 : 200).json(order);
+});
+
+app.get('/api/orders/:id', async (req, res) => {
+  const order = await findOrder(pool, 'id', requireUuid(req.params.id, 'id'));
+  if (!order) throw new HttpError(404, 'order not found');
+  res.json(order);
+});
 
 app.use((err, req, res, next) => {
   const status = err.status ?? 500;
