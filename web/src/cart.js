@@ -9,4 +9,4 @@ export function setQuantity(items, product, quantity) {
 export const subtotal = (items, products) =>
   products.reduce((sum, p) => sum + p.priceCents * (items[p.id] ?? 0), 0);
 
-export const money = (cents) => `$${(cents / 100).toFixed(2)}`;
+export const money = (cents) => `${(cents / 100).toFixed(2)} SAR`;
