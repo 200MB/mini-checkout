@@ -1,7 +1,7 @@
 import express from 'express';
 import { pool } from './db.js';
 import { HttpError } from './errors.js';
-import { createOrder, findOrder } from './orders.js';
+import { createOrder, findOrder, setStatus } from './orders.js';
 import { parseItems, requireUuid } from './validate.js';
 
 export const app = express();
@@ -38,6 +38,10 @@ app.get('/api/orders/:id', async (req, res) => {
   const order = await findOrder(pool, 'id', requireUuid(req.params.id, 'id'));
   if (!order) throw new HttpError(404, 'order not found');
   res.json(order);
+});
+
+app.patch('/api/orders/:id/status', async (req, res) => {
+  res.json(await setStatus(requireUuid(req.params.id, 'id'), req.body?.status));
 });
 
 app.use((err, req, res, next) => {

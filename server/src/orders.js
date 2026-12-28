@@ -50,3 +50,28 @@ export function createOrder(quantities, key) {
   });
 }
 
+const TRANSITIONS = { pending: ['paid', 'cancelled'], paid: [], cancelled: [] };
+
+export function setStatus(id, status) {
+  return transaction(async (db) => {
+    const { rows: [order] } = await db.query('SELECT status FROM orders WHERE id = $1 FOR UPDATE', [id]);
+    if (!order) throw new HttpError(404, 'order not found');
+    if (!TRANSITIONS[order.status].includes(status)) {
+      throw new HttpError(409, `cannot change ${order.status} to ${status}`);
+    }
+
+    if (status === 'cancelled') {
+      await db.query(
+        'SELECT 1 FROM products WHERE id IN (SELECT product_id FROM order_items WHERE order_id = $1) ORDER BY id FOR UPDATE',
+        [id],
+      );
+      await db.query(
+        `UPDATE products p SET stock = p.stock + i.quantity
+           FROM order_items i WHERE i.order_id = $1 AND i.product_id = p.id`,
+        [id],
+      );
+    }
+    await db.query('UPDATE orders SET status = $1 WHERE id = $2', [status, id]);
+    return findOrder(db, 'id', id);
+  });
+}
