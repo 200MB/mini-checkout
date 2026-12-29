@@ -4,7 +4,7 @@ services:
     environment: { POSTGRES_USER: shop, POSTGRES_PASSWORD: shop, POSTGRES_DB: shop }
     ports: ["5432:5432"]
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "shop"]
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "shop"]
       interval: 3s
       retries: 10
   api:
