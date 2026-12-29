@@ -21,3 +21,12 @@ export const placeOrder = (items, key) =>
       items: Object.entries(items).map(([id, quantity]) => ({ productId: Number(id), quantity })),
     }),
   });
+
+export const getOrder = (id) => request(`/api/orders/${id}`);
+
+export const setOrderStatus = (id, status) =>
+  request(`/api/orders/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  });
