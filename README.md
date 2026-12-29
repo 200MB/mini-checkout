@@ -1,6 +1,6 @@
 # Mini Checkout
 
-React, Node.js (Express) and PostgreSQL behind Nginx, with Docker, GitHub Actions and Terraform for AWS.
+React, Node.js (Express) and PostgreSQL behind Nginx, with Docker, GitHub Actions.
 
 
 ## Run
